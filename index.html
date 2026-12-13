@@ -1160,7 +1160,7 @@ VIEWS.settings = {
         <button class="row" id="s-demo" style="width:100%;text-align:left"><span class="k">예시 데이터로 채우기</span>${chevR()}</button>
         <button class="row" id="s-reset" style="width:100%;text-align:left"><span class="k" style="color:var(--accent)">전부 지우기</span></button>
       </div>
-      <p class="small" style="text-align:center;margin:.5rem 0 0">차곡 0.4 · 채우고, 꺼내고, 맛있게.</p>
+      <p class="small" style="text-align:center;margin:.5rem 0 0">차곡 · 채우고, 꺼내고, 맛있게.</p>
     </div>`;
   },
   bind(app) {
@@ -1222,7 +1222,7 @@ function loadDemo() {
 }
 
 route();
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => {}); })).catch(() => {});
 }
 </script>
 </body>

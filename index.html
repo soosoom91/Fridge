@@ -29,7 +29,10 @@ html{font-size:16px}
 html[data-fs=s]{font-size:15px} html[data-fs=l]{font-size:17.5px}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
-body{font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,system-ui,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-0.01em;line-height:1.5;min-height:100dvh;overscroll-behavior-y:none}
+body{font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,system-ui,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-0.01em;line-height:1.5;min-height:100dvh;overscroll-behavior-y:none;word-break:keep-all;overflow-wrap:anywhere}
+p,.small,.emp p{text-wrap:pretty}
+.dd,.door .dc,.n,.tag{font-variant-numeric:tabular-nums}
+input,textarea,select{font-size:max(16px,1rem)!important}
 button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
 button{cursor:pointer;border:0;background:none;padding:0}
 a{color:inherit;text-decoration:none}
@@ -106,16 +109,18 @@ textarea.fld{height:auto;min-height:6.5rem;padding:.75rem .875rem;line-height:1.
 @keyframes bump{25%{transform:translateY(-5px)}50%{transform:translateY(0)}72%{transform:translateY(-2px)}}
 .door{position:absolute;display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:.875rem 1rem;border-radius:22px;background:var(--dc);transform-origin:left center;transition:transform .3s cubic-bezier(.3,.7,.3,1),box-shadow .3s}
 .door.open{transform:perspective(700px) rotateY(-26deg);box-shadow:10px 2px 22px rgba(52,59,48,.16)}
-.door .dl{font-size:.9375rem;font-weight:700;line-height:1.2}
-.door .dc{font-size:.75rem;font-weight:500;opacity:.6;margin-top:.125rem}
+.door{padding:1rem 1.125rem}
+.door .dl{font-size:.75rem;font-weight:600;line-height:1.2;letter-spacing:.06em}
+.door .dc{font-size:1.375rem;font-weight:300;line-height:1.1;margin-top:.25rem;letter-spacing:-.02em}
+.door .dc small{font-size:.6875rem;font-weight:500;margin-left:.125rem;letter-spacing:0;opacity:.8}
 .door .hdl{position:absolute;right:7.8%;width:3.4%;border-radius:4px}
 .door .hl{position:absolute;left:6.5%;top:6px;width:28%;height:4px;border-radius:2px;background:linear-gradient(90deg,rgba(255,255,255,.65),rgba(255,255,255,0))}
 .memo{position:absolute;left:22%;top:50%;width:48%;padding:1rem .5rem .75rem;background:#EEDFC6;border-radius:3px;transform:rotate(-3deg);box-shadow:0 1px 3px rgba(52,59,48,.14);text-align:center;color:#6A5A44;font-size:.75rem;line-height:1.35;animation:stick .45s cubic-bezier(.3,1.4,.5,1)}
 .memo::before{content:'';position:absolute;top:6px;left:50%;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:#C98B6E;box-shadow:0 1px 1px rgba(0,0,0,.15)}
 .memo b{display:block;font-size:.8125rem;font-weight:700;margin-bottom:.125rem}
 @keyframes stick{from{transform:rotate(-3deg) scale(.6);opacity:0}}
-.pt-label{position:absolute;transform:translate(-50%,-50%);font-size:.8125rem;font-weight:600;color:var(--ink2);white-space:nowrap;pointer-events:none}
-.pt-label span{color:var(--sub);font-weight:500;margin-left:.25rem}
+.pt-label{position:absolute;transform:translate(-50%,-50%);font-size:.6875rem;font-weight:600;letter-spacing:.06em;color:#9C8B6E;white-space:nowrap;pointer-events:none}
+.pt-label span{font-weight:400;margin-left:.375rem;font-variant-numeric:tabular-nums}
 .emp{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.375rem;padding:2rem 1.25rem 1.75rem;border-radius:var(--r-lg);background:var(--panel)}
 .emp>svg{width:5.5rem;height:auto;margin-bottom:.625rem}
 .emp b{font-size:1.0625rem;font-weight:700}
@@ -153,7 +158,7 @@ textarea.fld{height:auto;min-height:6.5rem;padding:.75rem .875rem;line-height:1.
 .chk svg{width:.8125rem;height:.8125rem;opacity:0}
 .chk.on{background:var(--pri);box-shadow:none}.chk.on svg{opacity:1}
 .tag{font-size:.6875rem;font-weight:600;padding:.1875rem .5rem;border-radius:6px;background:var(--soft);color:var(--ink2);flex:none}
-.dock{position:fixed;left:0;right:0;bottom:calc(4.25rem + var(--safe-b));padding:.75rem 1.25rem;background:linear-gradient(rgba(245,242,235,0),var(--bg) 40%);z-index:20}
+.dock{position:fixed;left:0;right:0;bottom:calc(4.25rem + var(--safe-b));padding:.75rem 1.25rem;background:linear-gradient(transparent,var(--bg) 40%);z-index:20}
 .dock>div{max-width:27.5rem;margin:0 auto}
 </style>
 </head>
@@ -332,14 +337,28 @@ const RECIPES = [
 ];
 const STAPLES = ['간장', '소금', '설탕', '식용유', '참기름', '고춧가루', '마늘', '다진 마늘'];
 
+// 냉장고 색을 고르면 버튼·바탕·강조색까지 같은 결로 바뀌어요
 const PALETTES = {
-  sage: { label: '세이지', body: '#D3DECC', side: '#BFCDB5', door: '#E6EDE0', handle: '#97AB8B', ink: '#343B30' },
-  cream: { label: '크림', body: '#EFE8DA', side: '#DED3BF', door: '#F8F4EC', handle: '#C6B79C', ink: '#343B30' },
-  oat: { label: '오트', body: '#E5D8C0', side: '#D3C3A6', door: '#F1E8D8', handle: '#B9A27E', ink: '#343B30' },
-  sky: { label: '하늘', body: '#D5E0E6', side: '#C0CED7', door: '#E6EDF1', handle: '#9AB0BF', ink: '#343B30' },
-  clay: { label: '클레이', body: '#EAD3C8', side: '#DCBFB1', door: '#F4E6DF', handle: '#C49E8D', ink: '#343B30' },
-  olive: { label: '올리브', body: '#65765C', side: '#56634F', door: '#718268', handle: '#4A5644', ink: '#F5F2EB' }
+  sage: { label: '세이지', body: '#D3DECC', side: '#BFCDB5', door: '#E6EDE0', handle: '#97AB8B', txt: '#5F7356',
+    t: { pri: '#65765C', priD: '#56634F', bg: '#F5F2EB', soft: '#ECE8DF', panel: '#EEE9DF', tile: '#F2EEE6', line: '#E9E5DC', ink: '#343B30', ink2: '#4E5648', warm: '#6E7F5F', accent: '#B26B4F' } },
+  cream: { label: '크림', body: '#EFE8DA', side: '#DED3BF', door: '#F8F4EC', handle: '#C6B79C', txt: '#8C7A5B',
+    t: { pri: '#7E6B52', priD: '#6C5A43', bg: '#F7F4EE', soft: '#EEE9E0', panel: '#F0EADF', tile: '#F4EFE7', line: '#EBE5DA', ink: '#3A342C', ink2: '#544C41', warm: '#8A7748', accent: '#B4664A' } },
+  oat: { label: '오트', body: '#E5D8C0', side: '#D3C3A6', door: '#F1E8D8', handle: '#B9A27E', txt: '#86704E',
+    t: { pri: '#8A7151', priD: '#765E41', bg: '#F6F1E8', soft: '#EDE5D8', panel: '#EFE6D7', tile: '#F3ECE0', line: '#EAE1D2', ink: '#3B3329', ink2: '#564B3D', warm: '#8C7542', accent: '#B4644A' } },
+  sky: { label: '하늘', body: '#D5E0E6', side: '#C0CED7', door: '#E6EDF1', handle: '#9AB0BF', txt: '#5A7385',
+    t: { pri: '#5B7486', priD: '#4C6273', bg: '#F3F4F2', soft: '#E7EAEA', panel: '#E8ECEC', tile: '#EEF1F1', line: '#E3E7E7', ink: '#2F3A42', ink2: '#4A5660', warm: '#5E7A8C', accent: '#B0664E' } },
+  clay: { label: '클레이', body: '#EAD3C8', side: '#DCBFB1', door: '#F4E6DF', handle: '#C49E8D', txt: '#996B58',
+    t: { pri: '#A06A55', priD: '#8A5A47', bg: '#F7F2EE', soft: '#EFE6E0', panel: '#F1E7E1', tile: '#F5EDE8', line: '#EDE3DC', ink: '#3E3430', ink2: '#5A4D47', warm: '#9A6E5A', accent: '#A8473A' } },
+  olive: { label: '올리브', body: '#65765C', side: '#56634F', door: '#718268', handle: '#4A5644', txt: '#E6ECDF',
+    t: { pri: '#56634F', priD: '#47523F', bg: '#F4F2EC', soft: '#EAE8E0', panel: '#ECEAE1', tile: '#F1EFE8', line: '#E7E5DC', ink: '#2F362B', ink2: '#4A5245', warm: '#65765C', accent: '#B26B4F' } }
 };
+function applyTheme() {
+  const t = PALETTES[db.settings.color].t, st = document.documentElement.style;
+  const map = { pri: '--pri', priD: '--pri-d', bg: '--bg', soft: '--soft', panel: '--panel', tile: '--tile', line: '--line', ink: '--ink', ink2: '--ink2', warm: '--warm', accent: '--accent' };
+  for (const [k, v] of Object.entries(map)) st.setProperty(v, t[k]);
+  st.setProperty('--ok', t.pri);
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t.bg;
+}
 
 /* ============ 저장소 (나중에 Supabase로 바꿀 자리) ============ */
 const KEY = 'uri-fridge-v1';
@@ -355,6 +374,7 @@ if (!db.settings.v3) { if (!PALETTES[db.settings.color] || db.settings.color ===
 if (!PALETTES[db.settings.color]) db.settings.color = 'sage';
 const applyFont = () => { document.documentElement.dataset.fs = db.settings.fontSize; };
 applyFont();
+applyTheme();
 
 /* ============ 도우미 ============ */
 const $ = (s, el = document) => el.querySelector(s);
@@ -591,7 +611,7 @@ function renderTabs() {
   const cur = ui.route === 'zone' ? 'home' : ui.route;
   const t = (r, label, d) => `<a href="#${r}" ${cur === r ? 'aria-current="page"' : ''}>${svgI(d, null, cur === r ? 1.9 : 1.6)}<span>${label}</span></a>`;
   $('#tabs').innerHTML = `<div class="in">
-    ${t('home', '냉장고', 'M6.5 3h11A1.5 1.5 0 0 1 19 4.5v15a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19.5v-15A1.5 1.5 0 0 1 6.5 3ZM5 9.5h14M8.5 6v1.5M8.5 12.5v3')}
+    ${t('home', '홈', 'M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-5.5H9v5.5H5.5A1.5 1.5 0 0 1 4 19Z')}
     ${t('cook', '뭐 먹지', 'M3.5 11.5h17a8.5 8.5 0 0 1-17 0ZM9 7.5c0-1.5 1-2 1-3.5m3.5 3.5c0-1.5 1-2 1-3.5')}
     <a href="#add" class="fab" aria-label="장 본 것 넣기"><span>${svgI(I.plus, '#fff', 2)}</span></a>
     ${t('shop', '장보기', 'M4.5 7.5h15l-1.4 10.8a2 2 0 0 1-2 1.7H7.9a2 2 0 0 1-2-1.7ZM9 10V6.5a3 3 0 0 1 6 0V10')}
@@ -646,9 +666,9 @@ VIEWS.home = {
     const soon = db.items.filter(isSoon).sort((a, b) => daysLeft(a.exp) - daysLeft(b.exp));
     const d = new Date();
     const box = (l, t, w, h) => `left:${pct(l, 360)};top:${pct(t, 392)};width:${pct(w, 360)};height:${pct(h, 392)}`;
-    const door = (z, b, ht, hh, extra) => `<button class="door" data-zone="${z}" style="${b};--dc:${c.door};color:${c.ink}" aria-label="${ZONE_T[z]}, ${n(z)}가지">
+    const door = (z, b, ht, hh, extra) => `<button class="door" data-zone="${z}" style="${b};--dc:${c.door};color:${c.txt}" aria-label="${ZONE_T[z]}, ${n(z)}가지">
       <span class="hl"></span><span class="hdl" style="top:${ht}%;height:${hh}%;background:${c.handle}"></span>
-      <span class="dl">${ZONE_T[z]}</span><span class="dc">${n(z)}가지</span>${extra || ''}</button>`;
+      <span class="dl">${ZONE_T[z]}</span><span class="dc">${n(z)}<small>가지</small></span>${extra || ''}</button>`;
     const memo = soon.length ? `<span class="memo" role="link" aria-label="먼저 먹을 재료 ${soon.length}가지 보기"><b>먼저 먹어요</b>${soon.length}가지</span>` : '';
     const bump = ui.bump; ui.bump = false;
     return `
@@ -829,7 +849,7 @@ VIEWS.add = {
           ${big('pick-shot', `<span class="tile" style="background:var(--pri)">${svgI(I.image, '#fff')}</span>`, '주문내역 캡쳐', '쿠팡 · 컬리 · SSG<br>여러 장도 한 번에')}
           ${big('pick-cam', `<span class="tile">${svgI(I.camera, 'var(--ink)')}</span>`, '영수증 찍기', '마트 · 시장<br>종이 영수증')}
         </div>
-        ${key ? '' : `<p class="small" style="margin:0;background:var(--soft);border-radius:var(--r-sm);padding:.75rem .875rem;line-height:1.6">사진은 폰 안에서 무료로 읽어요. 글자가 또렷할수록 잘 읽혀요.<br>아이폰이라면 사진 속 글자를 길게 눌러 전체 복사한 뒤 아래 '글로 적기'에 붙여넣어도 돼요.</p>`}
+        ${key ? '' : `<p class="small" style="margin:0;background:var(--soft);border-radius:var(--r-sm);padding:.75rem .875rem;line-height:1.6"><b style="color:var(--ink2);font-weight:600">사진은 폰 안에서 무료로 읽어요.</b><br>밝은 곳에서 또렷하게 찍을수록 잘 읽혀요.<br>아이폰은 사진 속 글자를 길게 눌러 복사한 뒤<br>아래 ‘글로 적기’에 붙여넣어도 돼요.</p>`}
       </section>
       <section class="sec">
         <div class="sec-h"><h2>글로 적기</h2></div>
@@ -855,13 +875,13 @@ VIEWS.add = {
   }
 };
 function needKey() {
-  openSheet(`<h2>사진 인식 켜기</h2><p class="small" style="margin:0;line-height:1.65">캡쳐나 영수증을 읽으려면 Claude API 키가 필요해요. 설정에서 한 번만 넣어두면 돼요. 키 없이도 글로 적거나 자주 사는 것으로 넣을 수 있어요.</p><a class="btn w" href="#settings">설정으로 가기</a>`);
+  openSheet(`<h2>사진 인식 켜기</h2><p class="small" style="margin:0;line-height:1.65">사진은 무료로 읽어요. 더 정확하게 읽고 싶을 때만 설정에서 Claude API 키를 넣어주세요.</p><a class="btn w" href="#settings">설정으로 가기</a>`);
 }
 function reviewHTML() {
   const rows = ui.review;
   return `<header class="hd2"><button class="ib" id="to-pick" aria-label="뒤로">${svgI(I.back, null, 1.8)}</button><h1>확인하고 넣기</h1></header>
     <div class="wrap" style="gap:1rem;padding-bottom:6rem">
-      <p style="margin:0 .125rem;font-size:.9375rem;line-height:1.55">${ui.reviewSrc ? `<b>${esc(ui.reviewSrc)}</b>에서 ` : ''}<b>${rows.length}개</b>${ui.reviewSrc ? '를 찾았어요' : '예요'}.<br><span class="small">이름·양·보관·기한은 눌러서 고칠 수 있어요.</span></p>
+      <p style="margin:0 .125rem;font-size:.9375rem;line-height:1.55">${ui.reviewSrc ? `<b>${esc(ui.reviewSrc)}</b>에서 ` : ''}<b>${rows.length}개</b>${ui.reviewSrc ? '를 찾았어요' : '를 넣을게요'}.<br><span class="small">이름, 양, 보관 장소, 기한은 눌러서 고칠 수 있어요.</span></p>
       <ul class="list" style="display:flex;flex-direction:column;gap:.625rem">${rows.map((r, i) => `<li class="card" style="padding:.875rem;display:flex;flex-direction:column;gap:.625rem">
         ${r.raw ? `<span class="small" style="font-size:.75rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 .125rem">${esc(r.raw)}</span>` : ''}
         <div style="display:flex;gap:.5rem;align-items:center">
@@ -1008,7 +1028,7 @@ function cookedSheet(r) {
     toast(ids.length ? `맛있게 드세요. ${ids.length}개 정리했어요` : '맛있게 드세요');
   };
   if (!used.length) return finish([]);
-  openSheet(`<h2>맛있게 드세요</h2><p class="small" style="margin:-.5rem 0 0">다 쓴 재료만 골라주세요. 남은 건 그대로 둘게요.</p>
+  openSheet(`<h2>맛있게 드세요</h2><p class="small" style="margin:-.5rem 0 0;line-height:1.6">다 쓴 재료만 골라주세요.<br>남은 건 냉장고에 그대로 둘게요.</p>
     <ul class="list card">${used.map((it) => `<li><button class="it" data-pick="${it.id}" aria-pressed="false" style="width:100%;text-align:left">${tile(it.name)}<span class="tx"><span class="nm">${esc(it.name)}</span><span class="mt">${esc(it.qty || ZONES[it.zone])}</span></span><span class="chk">${svgI(I.tick, '#fff', 2.6)}</span></button></li>`).join('')}</ul>
     <button class="btn w" id="ck-ok">완료</button>`, (sh) => {
     $$('[data-pick]', sh).forEach((b) => b.onclick = () => { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); $('.chk', b).classList.toggle('on', on); });
@@ -1067,8 +1087,8 @@ VIEWS.settings = {
     <div class="wrap" style="gap:1.5rem">
       <h2 class="set-h">화면</h2>
       <div class="set">
-        <div class="blk"><span class="k">냉장고 색</span>
-          <div class="sw">${Object.entries(PALETTES).map(([k, p]) => `<button data-color="${k}" aria-pressed="${s.color === k}"><span class="d" style="background:${p.body};box-shadow:inset 0 0 0 1px rgba(52,59,48,.08)"></span>${p.label}</button>`).join('')}</div></div>
+        <div class="blk"><span class="k">테마 색 <span class="small" style="font-weight:400">냉장고와 버튼 색이 함께 바뀌어요</span></span>
+          <div class="sw">${Object.entries(PALETTES).map(([k, p]) => `<button data-color="${k}" aria-pressed="${s.color === k}"><span class="d" style="background:linear-gradient(135deg,${p.body} 50%,${p.t.pri} 50%);box-shadow:inset 0 0 0 1px rgba(52,59,48,.08)"></span>${p.label}</button>`).join('')}</div></div>
         <div class="row"><span class="k">글자 크기</span>${mini('fontSize', [['s', '작게'], ['m', '보통'], ['l', '크게']])}</div>
         <div class="row"><span class="k">첫 화면</span>${mini('startView', [['scene', '그림'], ['list', '목록']])}</div>
       </div>
@@ -1084,14 +1104,14 @@ VIEWS.settings = {
       </div>
       <h2 class="set-h">더 똑똑하게 (선택)</h2>
       <div class="set"><div class="blk">
-        <p class="small" style="margin:0;line-height:1.6">안 넣어도 돼요. 사진 읽기와 메뉴 추천은 기본으로 무료예요. Claude API 키(유료)가 있으면 상품명이 복잡한 캡쳐도 더 정확히 읽고, 먹고 싶은 걸 말하면 메뉴를 골라줘요. 키는 이 폰에만 저장돼요.</p>
+        <p class="small" style="margin:0;line-height:1.6"><b style="color:var(--ink2);font-weight:600">안 넣어도 괜찮아요.</b> 사진 읽기와 메뉴 추천은 무료로 돼요.<br><br>Claude API 키(유료)가 있으면 복잡한 캡쳐도 더 정확히 읽고, 먹고 싶은 걸 말하면 메뉴를 골라줘요. 키는 이 폰에만 저장돼요.</p>
         <label class="sr" for="s-key">Claude API 키</label>
         <input class="fld" id="s-key" type="password" value="${esc(s.apiKey)}" placeholder="sk-ant-" autocomplete="off" style="background:var(--bg)">
         <div style="display:flex;gap:.5rem;align-items:center"><button class="btn sm" id="s-key-save">저장</button>${s.apiKey ? '<button class="btn sm soft" id="s-key-del">지우기</button>' : ''}<span class="small" style="margin-left:auto;display:flex;align-items:center;gap:.375rem"><span style="width:.4375rem;height:.4375rem;border-radius:50%;background:${s.apiKey ? 'var(--ok)' : 'var(--faint)'}"></span>${s.apiKey ? '연결됨' : '연결 안 됨'}</span></div>
       </div></div>
       <h2 class="set-h">데이터</h2>
       <div class="set">
-        <div class="blk"><p class="small" style="margin:0;line-height:1.6">지금은 이 폰에만 저장돼요. 폰을 바꾸거나 백업할 땐 파일로 내보내 주세요. ${esc(s.partner)} 폰과 실시간으로 같이 보는 기능은 곧 붙일게요.</p></div>
+        <div class="blk"><p class="small" style="margin:0;line-height:1.6">지금은 이 폰에만 저장돼요.<br>폰을 바꾸거나 백업할 땐 파일로 내보내 주세요.<br><br>${esc(s.partner)} 폰과 실시간으로 함께 보는 기능은 곧 붙일게요.</p></div>
         <button class="row" id="s-export" style="width:100%;text-align:left"><span class="k">파일로 내보내기</span>${chevR()}</button>
         <button class="row" id="s-import" style="width:100%;text-align:left"><span class="k">파일에서 가져오기</span>${chevR()}</button>
         <button class="row" id="s-demo" style="width:100%;text-align:left"><span class="k">예시 데이터로 채우기</span>${chevR()}</button>
@@ -1101,7 +1121,7 @@ VIEWS.settings = {
     </div>`;
   },
   bind(app) {
-    $$('[data-color]', app).forEach((b) => b.onclick = () => { db.settings.color = b.dataset.color; save(); render(); });
+    $$('[data-color]', app).forEach((b) => b.onclick = () => { db.settings.color = b.dataset.color; save(); applyTheme(); render(); });
     $$('[data-set]', app).forEach((b) => b.onclick = () => {
       const k = b.dataset.set, v = b.dataset.v; db.settings[k] = k === 'soonDays' ? +v : v; save();
       if (k === 'fontSize') applyFont(); if (k === 'startView') ui.homeScene = false; render();
@@ -1117,7 +1137,7 @@ VIEWS.settings = {
     };
     $('#s-import', app).onclick = () => $('#file-import').click();
     $('#s-demo', app).onclick = loadDemo;
-    $('#s-reset', app).onclick = () => openSheet(`<h2>전부 지울까요?</h2><p class="small" style="margin:-.5rem 0 0;line-height:1.6">냉장고, 장보기 목록, 구매 기록이 모두 지워져요. 설정은 그대로 둘게요. 되돌릴 수 없어요.</p>
+    $('#s-reset', app).onclick = () => openSheet(`<h2>전부 지울까요?</h2><p class="small" style="margin:-.5rem 0 0;line-height:1.6">냉장고, 장보기 목록, 구매 기록이 모두 지워져요.<br>설정은 그대로 남고, 지운 건 되돌릴 수 없어요.</p>
       <button class="btn w" id="r-yes" style="background:var(--accent)">전부 지우기</button><button class="btn line w" id="r-no">그만두기</button>`, (sh) => {
       $('#r-no', sh).onclick = closeSheet;
       $('#r-yes', sh).onclick = () => { const keep = { ...db.settings }; db = DEFAULT_DB(); db.settings = keep; save(); closeSheet(); render(); toast('전부 지웠어요'); };
@@ -1126,7 +1146,7 @@ VIEWS.settings = {
 };
 $('#file-import').onchange = async (e) => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-  try { const d = JSON.parse(await f.text()); if (!Array.isArray(d.items)) throw 0; const key = db.settings.apiKey; db = { ...DEFAULT_DB(), ...d, settings: { ...DEF_SET, ...(d.settings || {}), apiKey: key } }; save(); applyFont(); render(); toast('가져왔어요'); }
+  try { const d = JSON.parse(await f.text()); if (!Array.isArray(d.items)) throw 0; const key = db.settings.apiKey; db = { ...DEFAULT_DB(), ...d, settings: { ...DEF_SET, ...(d.settings || {}), apiKey: key } }; save(); applyFont(); applyTheme(); render(); toast('가져왔어요'); }
   catch (_) { toast('이 파일은 읽을 수 없어요'); }
 };
 $('#file-shot').onchange = (e) => { const fs = [...e.target.files]; e.target.value = ''; handleImages(fs); };

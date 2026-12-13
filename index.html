@@ -269,10 +269,17 @@ const FOOD_SRC = `
 아이스크림:freezer:180:dairy:
 `;
 const FOODS = FOOD_SRC.trim().split('\n').map((l) => { const [name, zone, days, cat, al] = l.split(':'); return { name, zone, days: +days, cat, aliases: (al || '').split(',').filter(Boolean) }; });
-function lookupFood(text) {
+function lookupFood(text, strict) {
   const t = (text || '').replace(/\s+/g, '');
+  const toks = strict ? (text || '').split(/[\s\[\]()/,·]+/) : null;
   let best = null, len = 0;
-  for (const f of FOODS) for (const k of [f.name, ...f.aliases]) { const kk = k.replace(/\s+/g, ''); if (kk && t.includes(kk) && kk.length > len) { best = f; len = kk.length; } }
+  for (const f of FOODS) for (const k of [f.name, ...f.aliases]) {
+    const kk = k.replace(/\s+/g, '');
+    if (!kk || kk.length <= len || !t.includes(kk)) continue;
+    // 사진 글자에선 '배'(배송), '무'(무료) 같은 한 글자는 단어로 따로 있을 때만
+    if (strict && kk.length === 1 && !toks.some((w) => w === kk || new RegExp('^' + kk + '\\d').test(w))) continue;
+    best = f; len = kk.length;
+  }
   return best;
 }
 const catOf = (name) => { const f = lookupFood(name); return f ? f.cat : 'etc'; };
@@ -452,6 +459,42 @@ function recommendations() {
     }
   }
   return out.sort((a, b) => b.score - a.score).slice(0, 8);
+}
+
+/* ============ 무료 사진 읽기 (폰 안에서 Tesseract) ============ */
+let ocrWorker = null;
+function loadScript(src) { return new Promise((ok, no) => { const el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = no; document.head.appendChild(el); }); }
+async function ocrImages(files, onProgress) {
+  if (!window.Tesseract) await loadScript('ocr/tesseract.min.js');
+  if (!ocrWorker) {
+    ocrWorker = await Tesseract.createWorker(['kor', 'eng'], 1, {
+      workerPath: 'ocr/worker.min.js', corePath: 'ocr/core', langPath: 'ocr/lang',
+      logger: (m) => { if (m.status === 'recognizing text') onProgress && onProgress(m.progress); }
+    });
+  }
+  let text = '';
+  for (let i = 0; i < files.length; i++) {
+    onProgress && onProgress(0, i + 1, files.length);
+    const img = 'data:image/jpeg;base64,' + await toJpeg(files[i], 2400);
+    const { data } = await ocrWorker.recognize(img);
+    text += '\n' + data.text;
+  }
+  return text;
+}
+const OCR_JUNK = /배송|무료|합계|총액|결제|할인|쿠폰|적립|포인트|주문번호|카드|부가세|과세|면세|영수증|사업자|전화|대표|주소|금액|거스름|현금|승인|반품|교환|고객|회원|합\s*계/;
+const STORES = [['쿠팡', /쿠팡|coupang|로켓/i], ['컬리', /컬리|kurly/i], ['SSG', /ssg|쓱/i], ['이마트', /이마트|emart/i], ['홈플러스', /홈플러스/], ['롯데마트', /롯데마트/], ['오아시스', /오아시스/], ['네이버', /네이버|naver/i]];
+function parseOcr(text) {
+  const store = (STORES.find(([, re]) => re.test(text)) || [''])[0];
+  const seen = new Set(), rows = [];
+  for (const raw of text.split('\n').map((l) => l.trim()).filter((l) => l.length >= 2)) {
+    if (OCR_JUNK.test(raw)) continue;
+    const f = lookupFood(raw, true); if (!f || seen.has(f.name)) continue;
+    seen.add(f.name);
+    const fixed = raw.replace(/(\d{2,4})9(?=\s|$|[^\d])/g, '$1g'); // 300g가 3009로 읽히는 경우
+    const q = fixed.match(/(\d+(?:\.\d+)?\s*(?:개입|개|구|입|팩|봉지|봉|모|단|kg|g|ml|mL|L|병|캔|마리|포기|송이|통|장))(?![가-힣a-zA-Z])/);
+    rows.push({ id: uid(), raw: raw.replace(/\s+/g, ' ').slice(0, 60), name: f.name, qty: q ? q[1].replace(/\s/g, '') : '', zone: f.zone, exp: addDays(f.days) });
+  }
+  return { store, rows };
 }
 
 /* ============ Claude (캡쳐 인식 · 메뉴 추천) ============ */
@@ -754,7 +797,7 @@ function freqNames() {
 VIEWS.add = {
   html() {
     if (ui.addMode === 'busy') return `<header class="hd2"><span style="width:2.75rem"></span><h1>장 본 것 넣기</h1></header>
-      <div class="wrap" style="align-items:center;padding-top:7rem;gap:1rem;text-align:center"><div class="spin"></div><b>${esc(ui.busy)}</b><span class="small">사진이 여러 장이면 조금 더 걸려요</span></div>`;
+      <div class="wrap" style="align-items:center;padding-top:7rem;gap:1rem;text-align:center"><div class="spin"></div><b>${esc(ui.busy)}</b><span class="small" id="busy-p"></span><span class="small">${esc(ui.busySub || '')}</span></div>`;
     if (ui.addMode === 'done') return `<header class="hd2"><a class="ib" href="#home" aria-label="닫기">${svgI(I.close, null, 1.8)}</a></header>
       <div class="wrap" style="align-items:center;text-align:center;padding-top:5rem;gap:.875rem">
         <span style="width:4rem;height:4rem;border-radius:50%;background:var(--ink);display:flex;align-items:center;justify-content:center">${svgI(I.tick, '#fff', 2.2, '1.75rem')}</span>
@@ -772,7 +815,7 @@ VIEWS.add = {
           ${big('pick-shot', `<span class="tile" style="background:var(--ink)">${svgI(I.image, '#fff')}</span>`, '주문내역 캡쳐', '쿠팡 · 컬리 · SSG<br>여러 장도 한 번에')}
           ${big('pick-cam', `<span class="tile">${svgI(I.camera, 'var(--ink)')}</span>`, '영수증 찍기', '마트 · 시장<br>종이 영수증')}
         </div>
-        ${key ? '' : `<a href="#settings" class="small" style="background:var(--soft);border-radius:var(--r-sm);padding:.75rem .875rem;line-height:1.55;display:flex;justify-content:space-between;align-items:center;gap:.5rem"><span>사진 인식은 설정에서 Claude API 키를 넣으면 켜져요</span>${chevR()}</a>`}
+        ${key ? '' : `<p class="small" style="margin:0;background:var(--soft);border-radius:var(--r-sm);padding:.75rem .875rem;line-height:1.6">사진은 폰 안에서 무료로 읽어요. 글자가 또렷할수록 잘 읽혀요.<br>아이폰이라면 사진 속 글자를 길게 눌러 전체 복사한 뒤 아래 '글로 적기'에 붙여넣어도 돼요.</p>`}
       </section>
       <section class="sec">
         <div class="sec-h"><h2>글로 적기</h2></div>
@@ -788,8 +831,8 @@ VIEWS.add = {
   },
   bind(app) {
     const on = (s, fn) => { const el = $(s, app); if (el) el.onclick = fn; };
-    on('#pick-shot', () => db.settings.apiKey ? $('#file-shot').click() : needKey());
-    on('#pick-cam', () => db.settings.apiKey ? $('#file-cam').click() : needKey());
+    on('#pick-shot', () => $('#file-shot').click());
+    on('#pick-cam', () => $('#file-cam').click());
     on('#t-go', () => { const rows = parseText($('#t-in', app).value); if (!rows.length) return toast('적힌 게 없어요'); ui.textDraft = ''; startReview(rows, ''); });
     const tin = $('#t-in', app); if (tin) tin.oninput = () => { ui.textDraft = tin.value; };
     on('#again', () => { ui.addMode = 'pick'; history.replaceState(null, '', '#add'); render(); });
@@ -848,16 +891,28 @@ function bindReview(app) {
 }
 async function handleImages(files) {
   if (!files.length) return;
-  if (!db.settings.apiKey) return needKey();
-  ui.addMode = 'busy'; ui.busy = '캡쳐를 읽고 있어요'; if (ui.route !== 'add') go('add/busy'); else render();
+  ui.addMode = 'busy'; ui.busy = '사진 속 글자를 읽고 있어요'; ui.busySub = db.settings.apiKey ? '사진이 여러 장이면 조금 더 걸려요' : '처음 한 번은 준비하느라 조금 걸려요';
+  if (ui.route !== 'add') go('add/busy'); else render();
+  const setP = (p, i, n) => { const el = $('#busy-p'); if (el) el.textContent = (n > 1 ? `${i}/${n}장 · ` : '') + (p ? Math.round(p * 100) + '%' : ''); };
   try {
-    const out = await recognize(files);
-    const rows = out.items.filter((x) => x.is_food).map((x) => ({ id: uid(), raw: x.raw, name: x.name, qty: x.qty, zone: x.zone, exp: addDays(Math.max(1, x.keep_days || 7)) }));
-    const skipped = out.items.length - rows.length;
+    let rows, store = '', skipped = 0;
+    if (db.settings.apiKey) {
+      const out = await recognize(files);
+      rows = out.items.filter((x) => x.is_food).map((x) => ({ id: uid(), raw: x.raw, name: x.name, qty: x.qty, zone: x.zone, exp: addDays(Math.max(1, x.keep_days || 7)) }));
+      skipped = out.items.length - rows.length; store = out.store || '';
+    } else {
+      const text = await ocrImages(files, setP);
+      const out = parseOcr(text); rows = out.rows; store = out.store;
+      if (!rows.length) {
+        ui.addMode = 'pick'; ui.textDraft = text.split('\n').map((l) => l.trim()).filter((l) => /[가-힣]{2,}/.test(l) && !OCR_JUNK.test(l)).join('\n');
+        render(); return toast(ui.textDraft ? '아는 재료를 못 찾았어요. 읽은 글자를 아래에 넣어뒀어요' : '글자를 못 읽었어요. 더 밝고 가깝게 찍어볼까요?');
+      }
+    }
     ui.addMode = 'pick';
     if (!rows.length) { render(); return toast('식재료를 찾지 못했어요. 다른 사진으로 해볼까요?'); }
-    startReview(rows, out.store || '');
+    startReview(rows, store);
     if (skipped) toast(`생활용품 ${skipped}개는 뺐어요`);
+    else if (!db.settings.apiKey) toast('빠진 게 있으면 아래 + 한 줄 더로 넣어주세요');
   } catch (e) {
     console.error(e); ui.addMode = 'pick'; render();
     toast(e.message === 'REFUSAL' ? '이 사진은 읽을 수 없었어요' : e.status === 401 ? 'API 키가 맞지 않아요. 설정에서 확인해 주세요' : e.status === 429 ? '잠시 후 다시 해주세요' : '읽다가 문제가 생겼어요. 다시 해볼까요?');
@@ -1007,9 +1062,9 @@ VIEWS.settings = {
         <div class="row"><label class="k" for="s-me">내 이름</label><input id="s-me" value="${esc(s.me)}" style="${inp}"></div>
         <div class="row"><label class="k" for="s-pt">같이 쓰는 사람</label><input id="s-pt" value="${esc(s.partner)}" style="${inp}"></div>
       </div>
-      <h2 class="set-h">사진 인식 · AI 메뉴 추천</h2>
+      <h2 class="set-h">더 똑똑하게 (선택)</h2>
       <div class="set"><div class="blk">
-        <p class="small" style="margin:0;line-height:1.6">Claude API 키를 넣으면 켜져요. 키는 이 폰에만 저장되고, 캡쳐를 읽거나 메뉴를 물어볼 때만 써요. 키는 console.anthropic.com에서 만들 수 있어요.</p>
+        <p class="small" style="margin:0;line-height:1.6">안 넣어도 돼요. 사진 읽기와 메뉴 추천은 기본으로 무료예요. Claude API 키(유료)가 있으면 상품명이 복잡한 캡쳐도 더 정확히 읽고, 먹고 싶은 걸 말하면 메뉴를 골라줘요. 키는 이 폰에만 저장돼요.</p>
         <label class="sr" for="s-key">Claude API 키</label>
         <input class="fld" id="s-key" type="password" value="${esc(s.apiKey)}" placeholder="sk-ant-" autocomplete="off" style="background:var(--bg)">
         <div style="display:flex;gap:.5rem;align-items:center"><button class="btn sm" id="s-key-save">저장</button>${s.apiKey ? '<button class="btn sm soft" id="s-key-del">지우기</button>' : ''}<span class="small" style="margin-left:auto;display:flex;align-items:center;gap:.375rem"><span style="width:.4375rem;height:.4375rem;border-radius:50%;background:${s.apiKey ? 'var(--ok)' : 'var(--faint)'}"></span>${s.apiKey ? '연결됨' : '연결 안 됨'}</span></div>

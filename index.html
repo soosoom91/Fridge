@@ -19,11 +19,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#F5F2EB; --card:#FFFFFF; --ink:#343B30; --ink2:#4E5648; --sub:#8B8D82; --faint:#B5B6AC;
+  --bg:#F5F2EB; --card:#FDFCF9; --ink:#343B30; --ink2:#4E5648; --sub:#6A6F64; --faint:#B5B6AC;
   --line:#E9E5DC; --soft:#ECE8DF; --tile:#F2EEE6; --panel:#EEE9DF;
   --pri:#65765C; --pri-d:#56634F; --accent:#B26B4F; --warm:#6E7F5F; --ok:#65765C; --clay:#D8B3A1; --oat:#EADFCB;
   --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
-  --r-lg:22px; --r-md:16px; --r-sm:12px;
+  --r-lg:18px; --r-md:14px; --r-sm:10px;
 }
 html{font-size:16px}
 html[data-fs=s]{font-size:15px} html[data-fs=l]{font-size:17.5px}
@@ -38,6 +38,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 a{color:inherit;text-decoration:none}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:8px}
 .serif{font-family:'Gowun Batang',serif;font-weight:700;letter-spacing:-0.02em}
+.wm{font-family:'Gowun Batang',serif;font-weight:700;font-size:.875rem;letter-spacing:.24em;color:var(--pri)}
 .app{max-width:30rem;margin:0 auto;min-height:100dvh;padding-bottom:calc(5.5rem + var(--safe-b))}
 .hd{padding:calc(1.25rem + var(--safe-t)) 1.375rem .75rem;display:flex;align-items:flex-end;justify-content:space-between;gap:.75rem}
 .hd .eb{font-size:.8125rem;color:var(--sub);font-weight:500}
@@ -74,6 +75,7 @@ a{color:inherit;text-decoration:none}
 .it .nm{font-size:.9375rem;font-weight:600;line-height:1.35}
 .it .mt{font-size:.75rem;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dd{font-size:.8125rem;font-weight:600;color:var(--sub);white-space:nowrap;flex:none;text-align:right}
+.dd small{display:block;font-size:.625rem;font-weight:500;color:var(--faint);margin-top:.0625rem;letter-spacing:.02em}
 .dd.hot{color:var(--accent)} .dd.warm{color:var(--warm)}
 .ck{width:2.75rem;height:2.75rem;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;color:var(--faint)}
 .ck span{width:1.625rem;height:1.625rem;border-radius:50%;box-shadow:inset 0 0 0 1.5px currentColor;display:flex;align-items:center;justify-content:center}
@@ -96,14 +98,18 @@ textarea.fld{height:auto;min-height:6.5rem;padding:.75rem .875rem;line-height:1.
 .hs{display:flex;gap:.625rem;overflow-x:auto;margin:0 -1.25rem;padding:.125rem 1.25rem .25rem;scrollbar-width:none;scroll-snap-type:x proximity}
 .hs::-webkit-scrollbar{display:none}
 .hs>*{scroll-snap-align:start;flex:none}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 -1px 0 var(--line);padding-bottom:var(--safe-b)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(253,252,249,.94);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 -1px 0 var(--line);padding-bottom:var(--safe-b)}
 .tabs .in{max-width:30rem;margin:0 auto;height:4.25rem;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center}
 .tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1875rem;font-size:.6875rem;font-weight:500;color:var(--faint);height:100%}
 .tabs a svg{width:1.5rem;height:1.5rem}
-.tabs a[aria-current=page]{color:var(--ink);font-weight:700}
-.tabs .fab span{width:2.875rem;height:2.875rem;border-radius:50%;background:var(--pri);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(52,59,48,.16)}
+.tabs a[aria-current=page]{color:var(--pri);font-weight:700}
+body.notabs .tabs{display:none}
+body.notabs .app{padding-bottom:calc(1.5rem + var(--safe-b))}
+body.notabs .dock{bottom:0;padding-bottom:calc(.75rem + var(--safe-b))}
+body.notabs .toast{bottom:calc(5.5rem + var(--safe-b))}
+.tabs .fab span{width:2.875rem;height:2.875rem;border-radius:50%;background:var(--pri);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(52,59,48,.12)}
 .tabs .fab svg{width:1.375rem;height:1.375rem}
-.scene{position:relative;width:100%;max-width:20.5rem;margin:0 auto;aspect-ratio:360/392}
+.scene{position:relative;width:100%;max-width:19rem;margin:0 auto;aspect-ratio:360/392}
 .scene>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .scene.bump{animation:bump .7s ease}
 @keyframes bump{25%{transform:translateY(-5px)}50%{transform:translateY(0)}72%{transform:translateY(-2px)}}
@@ -119,11 +125,23 @@ textarea.fld{height:auto;min-height:6.5rem;padding:.75rem .875rem;line-height:1.
 .memo::before{content:'';position:absolute;top:6px;left:50%;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:#C98B6E;box-shadow:0 1px 1px rgba(0,0,0,.15)}
 .memo b{display:block;font-size:.8125rem;font-weight:700;margin-bottom:.125rem}
 @keyframes stick{from{transform:rotate(-3deg) scale(.6);opacity:0}}
+.fld.exp-btn{font-size:.875rem;text-align:left}
+.help{font-size:.8125rem;color:var(--sub)}
+.help summary{list-style:none;display:inline-flex;align-items:center;gap:.375rem;min-height:2.25rem;cursor:pointer;padding:0 .125rem}
+.help summary::-webkit-details-marker{display:none}
+.help ul{margin:.25rem 0 0;padding:.75rem 1rem .75rem 1.75rem;background:var(--soft);border-radius:var(--r-sm);line-height:1.65}
 .pt-label{position:absolute;transform:translate(-50%,-50%);font-size:.6875rem;font-weight:600;letter-spacing:.06em;color:#9C8B6E;white-space:nowrap;pointer-events:none}
 .pt-label span{font-weight:400;margin-left:.375rem;font-variant-numeric:tabular-nums}
-.emp{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.375rem;padding:2rem 1.25rem 1.75rem;border-radius:var(--r-lg);background:var(--panel)}
-.emp>svg{width:5.5rem;height:auto;margin-bottom:.625rem}
-.emp b{font-size:1.0625rem;font-weight:700}
+.list.compact .it{padding:.5rem .5rem .5rem .875rem;gap:.75rem}
+.list.compact .tile{width:2.125rem;height:2.125rem}
+.list.compact .tile svg{width:1.375rem;height:1.375rem}
+.list.compact .it .tap{gap:.75rem}
+.list.compact .it+.it::before{left:3.75rem}
+.cta{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:1rem 1.125rem;border-radius:var(--r-lg);background:var(--soft);background:color-mix(in srgb,var(--pri) 11%,var(--bg));line-height:1.45}
+.cta b{font-size:.9375rem;font-weight:600}
+.emp{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.375rem;padding:2.5rem 1.25rem 1rem}
+.emp>svg{width:4.5rem;height:auto;margin-bottom:.75rem}
+.emp b{font-size:1rem;font-weight:600}
 .emp p{margin:0;font-size:.8125rem;color:var(--sub);line-height:1.6}
 .emp .btn{margin-top:.875rem}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(5.25rem + var(--safe-b));width:min(28rem,calc(100% - 2rem));background:var(--ink);color:#fff;border-radius:var(--r-md);padding:.375rem .5rem .375rem 1rem;display:flex;align-items:center;justify-content:space-between;gap:.5rem;font-size:.875rem;z-index:80;min-height:3.25rem;animation:up .2s ease}
@@ -340,21 +358,21 @@ const STAPLES = ['간장', '소금', '설탕', '식용유', '참기름', '고춧
 // 냉장고 색을 고르면 버튼·바탕·강조색까지 같은 결로 바뀌어요
 const PALETTES = {
   sage: { label: '세이지', body: '#D3DECC', side: '#BFCDB5', door: '#E6EDE0', handle: '#97AB8B', txt: '#5F7356',
-    t: { pri: '#65765C', priD: '#56634F', bg: '#F5F2EB', soft: '#ECE8DF', panel: '#EEE9DF', tile: '#F2EEE6', line: '#E9E5DC', ink: '#343B30', ink2: '#4E5648', warm: '#6E7F5F', accent: '#B26B4F' } },
+    t: { sub: '#6A6F64', pri: '#65765C', priD: '#56634F', bg: '#F5F2EB', soft: '#ECE8DF', panel: '#EEE9DF', tile: '#F2EEE6', line: '#E9E5DC', ink: '#343B30', ink2: '#4E5648', warm: '#6E7F5F', accent: '#B26B4F' } },
   cream: { label: '크림', body: '#EFE8DA', side: '#DED3BF', door: '#F8F4EC', handle: '#C6B79C', txt: '#8C7A5B',
-    t: { pri: '#7E6B52', priD: '#6C5A43', bg: '#F7F4EE', soft: '#EEE9E0', panel: '#F0EADF', tile: '#F4EFE7', line: '#EBE5DA', ink: '#3A342C', ink2: '#544C41', warm: '#8A7748', accent: '#B4664A' } },
+    t: { sub: '#6E675C', pri: '#7E6B52', priD: '#6C5A43', bg: '#F7F4EE', soft: '#EEE9E0', panel: '#F0EADF', tile: '#F4EFE7', line: '#EBE5DA', ink: '#3A342C', ink2: '#544C41', warm: '#8A7748', accent: '#B4664A' } },
   oat: { label: '오트', body: '#E5D8C0', side: '#D3C3A6', door: '#F1E8D8', handle: '#B9A27E', txt: '#86704E',
-    t: { pri: '#8A7151', priD: '#765E41', bg: '#F6F1E8', soft: '#EDE5D8', panel: '#EFE6D7', tile: '#F3ECE0', line: '#EAE1D2', ink: '#3B3329', ink2: '#564B3D', warm: '#8C7542', accent: '#B4644A' } },
+    t: { sub: '#6F6656', pri: '#8A7151', priD: '#765E41', bg: '#F6F1E8', soft: '#EDE5D8', panel: '#EFE6D7', tile: '#F3ECE0', line: '#EAE1D2', ink: '#3B3329', ink2: '#564B3D', warm: '#8C7542', accent: '#B4644A' } },
   sky: { label: '하늘', body: '#D5E0E6', side: '#C0CED7', door: '#E6EDF1', handle: '#9AB0BF', txt: '#5A7385',
-    t: { pri: '#5B7486', priD: '#4C6273', bg: '#F3F4F2', soft: '#E7EAEA', panel: '#E8ECEC', tile: '#EEF1F1', line: '#E3E7E7', ink: '#2F3A42', ink2: '#4A5660', warm: '#5E7A8C', accent: '#B0664E' } },
+    t: { sub: '#606A71', pri: '#5B7486', priD: '#4C6273', bg: '#F3F4F2', soft: '#E7EAEA', panel: '#E8ECEC', tile: '#EEF1F1', line: '#E3E7E7', ink: '#2F3A42', ink2: '#4A5660', warm: '#5E7A8C', accent: '#B0664E' } },
   clay: { label: '클레이', body: '#EAD3C8', side: '#DCBFB1', door: '#F4E6DF', handle: '#C49E8D', txt: '#996B58',
-    t: { pri: '#A06A55', priD: '#8A5A47', bg: '#F7F2EE', soft: '#EFE6E0', panel: '#F1E7E1', tile: '#F5EDE8', line: '#EDE3DC', ink: '#3E3430', ink2: '#5A4D47', warm: '#9A6E5A', accent: '#A8473A' } },
+    t: { sub: '#72645D', pri: '#A06A55', priD: '#8A5A47', bg: '#F7F2EE', soft: '#EFE6E0', panel: '#F1E7E1', tile: '#F5EDE8', line: '#EDE3DC', ink: '#3E3430', ink2: '#5A4D47', warm: '#9A6E5A', accent: '#A8473A' } },
   olive: { label: '올리브', body: '#65765C', side: '#56634F', door: '#718268', handle: '#4A5644', txt: '#E6ECDF',
-    t: { pri: '#56634F', priD: '#47523F', bg: '#F4F2EC', soft: '#EAE8E0', panel: '#ECEAE1', tile: '#F1EFE8', line: '#E7E5DC', ink: '#2F362B', ink2: '#4A5245', warm: '#65765C', accent: '#B26B4F' } }
+    t: { sub: '#696E63', pri: '#56634F', priD: '#47523F', bg: '#F4F2EC', soft: '#EAE8E0', panel: '#ECEAE1', tile: '#F1EFE8', line: '#E7E5DC', ink: '#2F362B', ink2: '#4A5245', warm: '#65765C', accent: '#B26B4F' } }
 };
 function applyTheme() {
   const t = PALETTES[db.settings.color].t, st = document.documentElement.style;
-  const map = { pri: '--pri', priD: '--pri-d', bg: '--bg', soft: '--soft', panel: '--panel', tile: '--tile', line: '--line', ink: '--ink', ink2: '--ink2', warm: '--warm', accent: '--accent' };
+  const map = { sub: '--sub', pri: '--pri', priD: '--pri-d', bg: '--bg', soft: '--soft', panel: '--panel', tile: '--tile', line: '--line', ink: '--ink', ink2: '--ink2', warm: '--warm', accent: '--accent' };
   for (const [k, v] of Object.entries(map)) st.setProperty(v, t[k]);
   st.setProperty('--ok', t.pri);
   const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t.bg;
@@ -390,7 +408,11 @@ const daysSince = (iso) => Math.round((new Date(todayStr() + 'T00:00:00') - new 
 const md = (iso) => { const d = new Date(iso); return `${d.getMonth() + 1}.${d.getDate()}`; };
 const mdExp = (exp) => { const [, m, d] = exp.split('-'); return `${+m}.${+d}`; };
 const buzz = () => { try { navigator.vibrate && navigator.vibrate(8); } catch (e) {} };
-function ddText(exp) {
+function ddText(exp, est) {
+  const h = ddCore(exp);
+  return est && exp ? h.replace('</span>', '<small>예상</small></span>') : h;
+}
+function ddCore(exp) {
   const d = daysLeft(exp), soon = db.settings.soonDays;
   if (d === null) return '<span class="dd">기한 없음</span>';
   if (d < 0) return `<span class="dd hot">${-d}일 지남</span>`;
@@ -454,7 +476,7 @@ function addItems(rows, src) {
   const now = new Date().toISOString();
   for (const r of rows) {
     const name = (r.name || '').trim(); if (!name) continue;
-    db.items.push({ id: uid(), name, qty: (r.qty || '').trim(), zone: r.zone, exp: r.exp || null, addedAt: now, src: src || '', by: db.settings.me });
+    db.items.push({ id: uid(), name, qty: (r.qty || '').trim(), zone: r.zone, exp: r.exp || null, est: !!(r.exp && r.est !== false), addedAt: now, src: src || '', by: db.settings.me });
     db.history.push({ kind: 'bought', name, at: now });
     db.shop = db.shop.filter((s) => norm(s.name) !== norm(name));
   }
@@ -498,6 +520,7 @@ function recommendations() {
       out.push({ name, why: '다 먹고 아직 안 샀어요', why2: ds ? `${ds}일 전에 다 먹음` : '오늘 다 먹음', score: 0.5 });
     }
   }
+  for (const i of db.items) if (i.left === 'low' && !out.some((o) => o.name === i.name) && !db.shop.some((s) => norm(s.name) === norm(i.name) && !s.done)) out.push({ name: i.name, why: '조금 남았어요', why2: ZONE_T[i.zone] + '에 있어요', score: 0.9 });
   return out.sort((a, b) => b.score - a.score).slice(0, 8);
 }
 
@@ -608,10 +631,11 @@ function render() {
   v.bind && v.bind($('#app'));
 }
 function renderTabs() {
+  document.body.classList.toggle('notabs', ui.route === 'add');
   const cur = ui.route === 'zone' ? 'home' : ui.route;
   const t = (r, label, d) => `<a href="#${r}" ${cur === r ? 'aria-current="page"' : ''}>${svgI(d, null, cur === r ? 1.9 : 1.6)}<span>${label}</span></a>`;
   $('#tabs').innerHTML = `<div class="in">
-    ${t('home', '홈', 'M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-5.5H9v5.5H5.5A1.5 1.5 0 0 1 4 19Z')}
+    ${t('home', '냉장고', 'M6.5 3h11A1.5 1.5 0 0 1 19 4.5v15a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19.5v-15A1.5 1.5 0 0 1 6.5 3ZM5 9.5h14M8.5 6v1.5M8.5 12.5v3')}
     ${t('cook', '뭐 먹지', 'M3.5 11.5h17a8.5 8.5 0 0 1-17 0ZM9 7.5c0-1.5 1-2 1-3.5m3.5 3.5c0-1.5 1-2 1-3.5')}
     <a href="#add" class="fab" aria-label="장 본 것 넣기"><span>${svgI(I.plus, '#fff', 2)}</span></a>
     ${t('shop', '장보기', 'M4.5 7.5h15l-1.4 10.8a2 2 0 0 1-2 1.7H7.9a2 2 0 0 1-2-1.7ZM9 10V6.5a3 3 0 0 1 6 0V10')}
@@ -645,9 +669,9 @@ function sceneSVG(c) {
 }
 const pct = (v, t) => (v / t * 100).toFixed(3) + '%';
 function itemRow(i, opts = {}) {
-  const meta = [opts.zone ? ZONES[i.zone] : '', i.qty, i.src].filter(Boolean).join(' · ') || md(i.addedAt) + ' 넣음';
+  const meta = [opts.zone ? ZONES[i.zone] : '', i.left === 'half' ? '반쯤 남음' : i.left === 'low' ? '조금 남음' : i.qty, opts.zone ? '' : i.src].filter(Boolean).join(' · ') || md(i.addedAt) + ' 넣음';
   return `<li class="it">
-    <button class="tap" data-edit="${i.id}">${tile(i.name)}<span class="tx"><span class="nm">${esc(i.name)}</span><span class="mt">${esc(meta)}</span></span>${ddText(i.exp)}</button>
+    <button class="tap" data-edit="${i.id}">${tile(i.name)}<span class="tx"><span class="nm">${esc(i.name)}</span><span class="mt">${esc(meta)}</span></span>${ddText(i.exp, i.est !== false)}</button>
     <button class="ck" data-use="${i.id}" aria-label="${esc(i.name)} 다 먹었어요"><span>${svgI(I.tick, null, 2.4)}</span></button>
   </li>`;
 }
@@ -659,12 +683,11 @@ const showList = () => db.settings.startView === 'list' && !ui.homeScene;
 VIEWS.home = {
   html() {
     if (showList()) return `
-      <header class="hd"><div><div class="eb">${db.items.length}개 보관 중</div><h1 class="serif">차곡</h1></div>
+      <header class="hd"><div><div class="wm">차곡</div><h1 class="serif">우리 냉장고</h1></div>
         <button class="ib" id="open-search" aria-label="재료 찾기">${svgI(I.search)}</button></header>
       <div class="wrap" style="gap:1.25rem">${zoneBody(ui.zone, true)}</div>`;
     const c = PALETTES[db.settings.color], n = (z) => db.items.filter((i) => i.zone === z).length;
     const soon = db.items.filter(isSoon).sort((a, b) => daysLeft(a.exp) - daysLeft(b.exp));
-    const d = new Date();
     const box = (l, t, w, h) => `left:${pct(l, 360)};top:${pct(t, 392)};width:${pct(w, 360)};height:${pct(h, 392)}`;
     const door = (z, b, ht, hh, extra) => `<button class="door" data-zone="${z}" style="${b};--dc:${c.door};color:${c.txt}" aria-label="${ZONE_T[z]}, ${n(z)}가지">
       <span class="hl"></span><span class="hdl" style="top:${ht}%;height:${hh}%;background:${c.handle}"></span>
@@ -673,7 +696,7 @@ VIEWS.home = {
     const bump = ui.bump; ui.bump = false;
     return `
     <header class="hd">
-      <div><div class="eb">${d.getMonth() + 1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일</div><h1 class="serif">차곡</h1></div>
+      <div><div class="wm">차곡</div><h1 class="serif">우리 냉장고</h1></div>
       <button class="ib" id="open-search" aria-label="재료 찾기">${svgI(I.search)}</button>
     </header>
     <div class="wrap">
@@ -686,14 +709,15 @@ VIEWS.home = {
       </div>
       ${db.items.length === 0 ? `
       <section class="card" style="padding:1.25rem;display:flex;flex-direction:column;gap:.75rem">
-        <div class="serif" style="font-size:1.25rem">냉장고를 채워볼까요?</div>
+        <div style="font-size:1.125rem;font-weight:700">냉장고를 채워볼까요?</div>
         <p class="small" style="margin:0;line-height:1.6">오늘 장 본 식재료를 차곡차곡 담아보세요.<br>영수증이나 주문내역 캡쳐 한 장이면 돼요.</p>
         <div style="display:flex;gap:.5rem;margin-top:.25rem"><a class="btn" href="#add" style="flex:1">장 본 것 넣기</a><button class="btn line" id="demo">둘러보기</button></div>
       </section>` : soon.length ? `
       <section class="sec" id="soon-sec">
-        <div class="sec-h"><h2>먼저 먹어요</h2><a href="#cook">이걸로 뭐 해먹지 ${svgI(I.chev, null, 1.6, '.875rem')}</a></div>
-        <ul class="list card">${soon.slice(0, 5).map((i) => itemRow(i, { zone: true })).join('')}</ul>
+        <div class="sec-h"><h2>먼저 먹어요 <span style="color:var(--accent);font-weight:600;margin-left:.25rem">${soon.length}가지</span></h2></div>
+        <ul class="list card compact">${soon.slice(0, 5).map((i) => itemRow(i, { zone: true })).join('')}</ul>
         ${soon.length > 5 ? `<button class="small" id="more-soon" style="align-self:center;min-height:2.5rem">${soon.length - 5}개 더 보기</button>` : ''}
+        <a href="#cook" class="cta"><span><span class="small">이 재료들로</span><br><b>오늘의 메뉴를 골라볼까요?</b></span>${svgI('M5 12h14m-5-5 5 5-5 5', 'var(--pri)', 1.8, '1.25rem')}</a>
       </section>` : `
       <section class="card" style="padding:1rem 1.125rem;display:flex;align-items:center;gap:.875rem">
         <span class="tile">${svgI(I.tick, 'var(--ok)', 2)}</span>
@@ -744,7 +768,7 @@ function zoneBody(z, inHome) {
       ${all.length > 6 ? `<label class="search" style="height:2.25rem;width:9.5rem">${svgI(I.search)}<span class="sr">이 칸에서 찾기</span><input id="zq" value="${esc(ui.q)}" placeholder="찾기" style="font-size:.875rem"></label>` : ''}
     </div>
     <ul class="list card">${items.map((i) => itemRow(i)).join('') || '<li class="empty">찾는 재료가 이 칸에 없어요</li>'}</ul>`
-    : emptyBox('fridge', `${ZONE_T[z]}${josa(ZONE_T[z], '이', '가')} 비어 있어요`, '장 본 것을 넣으면 여기에 차곡차곡 쌓여요.', '<a class="btn sm" href="#add" style="padding:0 1.25rem">장 본 것 넣기</a>')}
+    : emptyBox('fridge', `${ZONE_T[z]}${josa(ZONE_T[z], '이', '가')} 비어 있어요`, '장 본 것을 넣으면 여기에 차곡차곡 쌓여요.')}
     <button class="btn line w" id="quick-add">${svgI(I.plus)} ${ZONE_T[z]}에 직접 넣기</button>
     ${inHome ? `<button class="small" id="to-scene" style="align-self:center;min-height:2.5rem">냉장고 그림으로 보기</button>` : ''}`;
 }
@@ -767,7 +791,7 @@ function bindZone(app) {
 }
 
 /* ---- 기한 고르기 ---- */
-function expLabel(exp) { if (!exp) return '기한 없음'; const d = daysLeft(exp); return `${mdExp(exp)}까지 · ${d < 0 ? -d + '일 지남' : d === 0 ? '오늘' : d + '일 남음'}`; }
+function expLabel(exp, est) { if (!exp) return '기한 없음'; const d = daysLeft(exp); return `${mdExp(exp)}까지 · ${d < 0 ? -d + '일 지남' : d === 0 ? '오늘' : d + '일'}${est ? ' (예상)' : ' 남음'}`; }
 function pickExp(cur, done) {
   const opts = [[3, '3일'], [7, '1주'], [14, '2주'], [30, '한 달'], [90, '세 달']];
   const big = 'height:2.75rem;padding:0 1.125rem;font-size:.9375rem';
@@ -781,39 +805,53 @@ function pickExp(cur, done) {
 }
 
 /* ---- 고치기 시트 ---- */
+const LEFT = { full: '넉넉해요', half: '반쯤', low: '조금' };
 function editItem(id, zone) {
   const src = id ? db.items.find((i) => i.id === id) : null;
   if (id && !src) return;
-  const it = src ? { ...src } : { name: '', qty: '', zone: zone || 'fridge', exp: addDays(7) };
+  const it = src ? { ...src, est: src.est !== false } : { name: '', qty: '', zone: zone || 'fridge', exp: addDays(7), est: true, left: 'full' };
   let touchedExp = !!id;
   const draw = () => openSheet(`
     <h2>${id ? esc(src.name) : '직접 넣기'}</h2>
     <div><label class="lbl" for="e-name">이름</label><input class="fld" id="e-name" value="${esc(it.name)}" placeholder="예: 두부" autocomplete="off"></div>
     <div style="display:grid;grid-template-columns:1fr 1.3fr;gap:.625rem">
       <div><label class="lbl" for="e-qty">양</label><input class="fld" id="e-qty" value="${esc(it.qty)}" placeholder="1모, 반 개"></div>
-      <div><span class="lbl">기한</span><button class="fld" id="e-exp" style="text-align:left;font-size:.875rem">${esc(expLabel(it.exp))}</button></div>
+      <div><span class="lbl">기한</span><button class="fld exp-btn" id="e-exp">${esc(expLabel(it.exp, it.est))}</button></div>
     </div>
+    ${it.est && it.exp ? '<p class="small" style="margin:-.5rem .125rem 0;font-size:.75rem">보통 보관 기간으로 추정한 날짜예요. 포장지 날짜를 보고 고쳐주세요.</p>' : ''}
     <div><span class="lbl">보관</span><div class="seg">${Object.keys(ZONES).map((k) => `<button aria-pressed="${k === it.zone}" data-z="${k}">${ZONES[k]}</button>`).join('')}</div></div>
+    ${id ? `<div><span class="lbl">얼마나 남았어요?</span><div class="seg">${Object.entries(LEFT).map(([k, l]) => `<button aria-pressed="${(it.left || 'full') === k}" data-left="${k}">${l}</button>`).join('')}</div></div>` : ''}
     <button class="btn w" id="e-save">${id ? '저장' : '넣기'}</button>
     ${id ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem">
       <button class="btn soft" id="e-used">다 먹었어요</button><button class="btn soft" id="e-toss">버렸어요</button></div>
-      <button class="small" id="e-del" style="align-self:center;min-height:2.5rem">냉장고에서 꺼내기</button>` : ''}
+      <div style="display:flex;justify-content:center;gap:1.25rem">
+      ${src.zone !== 'freezer' ? '<button class="small" id="e-frz" style="min-height:2.5rem">냉동실로 옮기기</button>' : ''}
+      <button class="small" id="e-del" style="min-height:2.5rem">냉장고에서 꺼내기</button></div>` : ''}
   `, (sh) => {
     const nm = $('#e-name', sh), qt = $('#e-qty', sh);
     const keep = () => { it.name = nm.value; it.qty = qt.value; };
     if (!id && !it.name) setTimeout(() => nm.focus(), 60);
-    nm.onchange = () => { if (touchedExp) return; const f = lookupFood(nm.value); if (f) { keep(); it.zone = f.zone; it.exp = addDays(f.days); draw(); } };
+    nm.onchange = () => { if (touchedExp) return; const f = lookupFood(nm.value); if (f) { keep(); it.zone = f.zone; it.exp = addDays(f.days); it.est = true; draw(); } };
     $$('[data-z]', sh).forEach((b) => b.onclick = () => { it.zone = b.dataset.z; $$('[data-z]', sh).forEach((x) => x.setAttribute('aria-pressed', x.dataset.z === it.zone)); });
-    $('#e-exp', sh).onclick = () => { keep(); pickExp(it.exp, (v) => { it.exp = v; touchedExp = true; draw(); }); };
+    $$('[data-left]', sh).forEach((b) => b.onclick = () => { it.left = b.dataset.left; $$('[data-left]', sh).forEach((x) => x.setAttribute('aria-pressed', x.dataset.left === it.left)); });
+    $('#e-exp', sh).onclick = () => { keep(); pickExp(it.exp, (v) => { it.exp = v; it.est = false; touchedExp = true; draw(); }); };
     $('#e-save', sh).onclick = () => {
       keep(); const name = it.name.trim(); if (!name) { nm.focus(); return; }
-      if (id) { Object.assign(src, { name, qty: it.qty.trim(), zone: it.zone, exp: it.exp }); save(); toast('저장했어요'); }
-      else { addItems([{ name, qty: it.qty, zone: it.zone, exp: it.exp }], ''); toast(`${name}, ${ZONE_T[it.zone]}에 넣었어요`); }
+      if (id) { Object.assign(src, { name, qty: it.qty.trim(), zone: it.zone, exp: it.exp, est: !!(it.exp && it.est), left: it.left || 'full' }); save(); toast('저장했어요'); }
+      else { addItems([{ name, qty: it.qty, zone: it.zone, exp: it.exp, est: it.est }], ''); toast(`${name}, ${ZONE_T[it.zone]}에 넣었어요`); }
       closeSheet(); render();
     };
     if (id) {
       $('#e-used', sh).onclick = () => { closeSheet(); useUp(id); render(); };
       $('#e-toss', sh).onclick = () => { closeSheet(); useUp(id, 'tossed'); render(); };
+      const fz = $('#e-frz', sh);
+      if (fz) fz.onclick = () => {
+        const old = { zone: src.zone, exp: src.exp, est: src.est };
+        const far = addDays(30); src.zone = 'freezer';
+        if (!src.exp || src.exp < far) { src.exp = far; src.est = true; }
+        save(); closeSheet(); render(); buzz();
+        toast(`${src.name}, 냉동실로 옮겼어요`, () => { Object.assign(src, old); save(); });
+      };
       $('#e-del', sh).onclick = () => { const idx = db.items.indexOf(src); db.items.splice(idx, 1); save(); closeSheet(); render(); toast(`${src.name}, 꺼냈어요`, () => { db.items.splice(idx, 0, src); save(); }); };
     }
   });
@@ -835,7 +873,7 @@ VIEWS.add = {
     if (ui.addMode === 'done') return `<header class="hd2"><a class="ib" href="#home" aria-label="닫기">${svgI(I.close, null, 1.8)}</a></header>
       <div class="wrap" style="align-items:center;text-align:center;padding-top:5rem;gap:.875rem">
         <span style="width:4rem;height:4rem;border-radius:50%;background:var(--pri);display:flex;align-items:center;justify-content:center">${svgI(I.tick, '#fff', 2.2, '1.75rem')}</span>
-        <h2 class="serif" style="margin:.5rem 0 0;font-size:1.5rem">잘 넣어뒀어요</h2>
+        <h2 style="margin:.5rem 0 0;font-size:1.25rem;font-weight:700">잘 넣어뒀어요</h2>
         <p class="small" style="margin:0;line-height:1.6">${esc(ui.doneMsg || '')}</p>
         <div style="display:flex;gap:.5rem;margin-top:.75rem"><a class="btn" href="#home">냉장고 보기</a><button class="btn line" id="again">더 넣기</button></div>
       </div>`;
@@ -849,17 +887,16 @@ VIEWS.add = {
           ${big('pick-shot', `<span class="tile" style="background:var(--pri)">${svgI(I.image, '#fff')}</span>`, '주문내역 캡쳐', '쿠팡 · 컬리 · SSG<br>여러 장도 한 번에')}
           ${big('pick-cam', `<span class="tile">${svgI(I.camera, 'var(--ink)')}</span>`, '영수증 찍기', '마트 · 시장<br>종이 영수증')}
         </div>
-        ${key ? '' : `<p class="small" style="margin:0;background:var(--soft);border-radius:var(--r-sm);padding:.75rem .875rem;line-height:1.6"><b style="color:var(--ink2);font-weight:600">사진은 폰 안에서 무료로 읽어요.</b><br>밝은 곳에서 또렷하게 찍을수록 잘 읽혀요.<br>아이폰은 사진 속 글자를 길게 눌러 복사한 뒤<br>아래 ‘글로 적기’에 붙여넣어도 돼요.</p>`}
+        <details class="help"><summary>${svgI('M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18Zm0 8v5m0-8.5h.01', null, 1.6, '1rem')} 사진이 잘 읽히게 하려면</summary>
+          <ul><li>밝은 곳에서 영수증을 평평하게 펴고 가까이 찍어주세요.</li><li>주문내역은 캡쳐 화면이 가장 잘 읽혀요.</li><li>아이폰은 사진 속 글자를 길게 눌러 복사한 뒤 아래 ‘직접 적기’에 붙여넣어도 돼요.</li>${key ? '' : '<li>사진은 폰 안에서만 읽고, 밖으로 보내지 않아요.</li>'}</ul></details>
       </section>
       <section class="sec">
-        <div class="sec-h"><h2>글로 적기</h2></div>
+        <div class="sec-h"><h2>직접 적기</h2></div>
         <label class="sr" for="t-in">산 것들</label>
-        <textarea class="fld" id="t-in" placeholder="양파 3개, 두부, 우유 1L&#10;키보드 마이크로 말해도 돼요">${esc(ui.textDraft)}</textarea>
-        <button class="btn w" id="t-go">정리하기</button>
-      </section>
-      <section class="sec">
-        <div class="sec-h"><h2>자주 사는 것</h2></div>
-        <div class="chips">${freqNames().map((n) => `<button class="chip" data-freq="${esc(n)}">${esc(n)}</button>`).join('')}</div>
+        <textarea class="fld" id="t-in" placeholder="양파 3개, 두부, 우유 1L">${esc(ui.textDraft)}</textarea>
+        <span class="small" style="margin:.375rem .125rem 0">자주 사는 것</span>
+        <div class="chips">${freqNames().map((n) => `<button class="chip" data-freq="${esc(n)}" aria-pressed="${inDraft(n)}">+ ${esc(n)}</button>`).join('')}</div>
+        <button class="btn w" id="t-go" style="margin-top:.5rem">식재료 정리하기</button>
       </section>
     </div>`;
   },
@@ -870,10 +907,16 @@ VIEWS.add = {
     on('#t-go', () => { const rows = parseText($('#t-in', app).value); if (!rows.length) return toast('적힌 게 없어요'); ui.textDraft = ''; startReview(rows, ''); });
     const tin = $('#t-in', app); if (tin) tin.oninput = () => { ui.textDraft = tin.value; };
     on('#again', () => { ui.addMode = 'pick'; history.replaceState(null, '', '#add'); render(); });
-    $$('[data-freq]', app).forEach((b) => b.onclick = () => startReview([rowFromName(b.dataset.freq, '')], ''));
+    $$('[data-freq]', app).forEach((b) => b.onclick = () => {
+      const n = b.dataset.freq, ta = $('#t-in', app);
+      if (inDraft(n)) ui.textDraft = ui.textDraft.split(/[\n,，]+/).map((x) => x.trim()).filter((x) => x && !norm(x).startsWith(norm(n))).join(', ');
+      else ui.textDraft = ui.textDraft.trim() ? ui.textDraft.trim().replace(/[,，]$/, '') + ', ' + n : n;
+      ta.value = ui.textDraft; b.setAttribute('aria-pressed', inDraft(n)); buzz();
+    });
     if (ui.addMode === 'review') bindReview(app);
   }
 };
+function inDraft(n) { return ui.textDraft.split(/[\n,，]+/).some((x) => norm(x).startsWith(norm(n))); }
 function needKey() {
   openSheet(`<h2>사진 인식 켜기</h2><p class="small" style="margin:0;line-height:1.65">사진은 무료로 읽어요. 더 정확하게 읽고 싶을 때만 설정에서 Claude API 키를 넣어주세요.</p><a class="btn w" href="#settings">설정으로 가기</a>`);
 }
@@ -892,7 +935,7 @@ function reviewHTML() {
         </div>
         <div style="display:flex;gap:.5rem;align-items:center">
           <div class="mini-seg">${Object.keys(ZONES).map((k) => `<button data-zi="${i}" data-z="${k}" aria-pressed="${r.zone === k}">${ZONES[k]}</button>`).join('')}</div>
-          <button class="chip" data-exp="${i}" style="flex:1;justify-content:center;height:2.5rem;white-space:nowrap">${esc(expLabel(r.exp))}</button>
+          <button class="chip" data-exp="${i}" style="flex:1;justify-content:center;height:2.5rem;white-space:nowrap">${esc(expLabel(r.exp, r.est !== false))}</button>
         </div>
       </li>`).join('')}</ul>
       <button class="btn line w" id="rv-add">${svgI(I.plus)} 한 줄 더</button>
@@ -906,12 +949,12 @@ function bindReview(app) {
   on('#to-pick', () => { ui.addMode = 'pick'; ui.review = null; history.replaceState(null, '', '#add'); render(); });
   $$('input[data-f=name]', app).forEach((el) => el.onchange = () => {
     syncReview(app); const r = ui.review[+el.dataset.i];
-    if (!r.raw) { const f = lookupFood(el.value); if (f) { r.zone = f.zone; r.exp = addDays(f.days); } }
+    if (!r.raw) { const f = lookupFood(el.value); if (f) { r.zone = f.zone; r.exp = addDays(f.days); r.est = true; } }
     render();
   });
   $$('[data-rm]', app).forEach((b) => b.onclick = () => { syncReview(app); ui.review.splice(+b.dataset.rm, 1); render(); });
   $$('[data-zi]', app).forEach((b) => b.onclick = () => { syncReview(app); ui.review[+b.dataset.zi].zone = b.dataset.z; render(); });
-  $$('[data-exp]', app).forEach((b) => b.onclick = () => { syncReview(app); const r = ui.review[+b.dataset.exp]; pickExp(r.exp, (v) => { r.exp = v; closeSheet(); render(); }); });
+  $$('[data-exp]', app).forEach((b) => b.onclick = () => { syncReview(app); const r = ui.review[+b.dataset.exp]; pickExp(r.exp, (v) => { r.exp = v; r.est = false; closeSheet(); render(); }); });
   on('#rv-add', () => { syncReview(app); ui.review.push({ id: uid(), raw: '', name: '', qty: '', zone: 'fridge', exp: addDays(7) }); render(); const ins = $$('input[data-f=name]'); ins[ins.length - 1].focus(); });
   on('#rv-save', () => {
     syncReview(app);
@@ -998,7 +1041,7 @@ VIEWS.cook = {
       ${ui.ai ? '<p class="small" style="margin:-.25rem .125rem 0">Claude가 지금 냉장고를 보고 골랐어요</p>' : ''}
       ${favs.length && !ui.ai && db.items.length ? `<section class="sec" style="gap:.5rem;margin-top:.25rem"><div class="sec-h"><h2 style="font-size:.875rem">우리 집 단골 메뉴</h2></div>
         <div class="hs" style="gap:.5rem">${favs.map(([n, k]) => `<button class="chip" data-fav="${esc(n)}" aria-pressed="${ui.fav === n}">${esc(n)}<span style="opacity:.6">${k}번</span></button>`).join('')}</div></section>` : ''}
-      ${db.items.length === 0 ? emptyBox('bowl', '오늘은 뭘 먹을까요?', '냉장고 속 재료를 알려주면<br>맛있는 한 끼를 추천해 드려요.', '<a class="btn sm" href="#add" style="padding:0 1.25rem">재료 담으러 가기</a>')
+      ${db.items.length === 0 ? emptyBox('bowl', '아직 담긴 재료가 없어요', '있는 재료로 맛있는 한 끼를<br>추천해 드릴게요.', '<a class="btn sm line" href="#add" style="padding:0 1.25rem">재료 담기</a>')
         : shown.length ? shown.map(menuCard).join('') : emptyBox('bowl', '지금 재료로는 고르기 어려워요', key ? '위에 먹고 싶은 걸 적어보세요.' : '장을 조금 더 보면 추천이 많아져요.')}
     </div>`;
   },
@@ -1060,7 +1103,7 @@ VIEWS.shop = {
           <span style="font-size:.75rem;line-height:1.5;color:var(--ink2);flex:1">${esc(r.why)}<br><span class="sub">${esc(r.why2)}</span></span>
           <button class="btn sm line" data-rec="${i}" style="width:100%">담기</button></div>`).join('')}</div></section>` : ''}
       ${todo.length ? groups.map(([l, a]) => `<section class="sec" style="gap:.5rem"><div class="sec-h"><h2 style="font-size:.8125rem;color:var(--sub);font-weight:600">${l}</h2></div><ul class="list card">${a.map(row).join('')}</ul></section>`).join('')
-        : done.length ? '<div class="empty" style="padding:1rem">다 담았어요!</div>' : emptyBox('basket', '아직 담긴 것이 없어요', '필요한 것들을 하나씩 적어두고<br>함께 장을 봐요.', `<button class="btn sm line" id="shop-focus" style="padding:0 1.25rem">${svgI(I.plus)} 살 것 적기</button>`)}
+        : done.length ? '<div class="empty" style="padding:1rem">다 담았어요!</div>' : emptyBox('basket', '아직 담긴 것이 없어요', '필요한 것들을 하나씩 적어두고<br>함께 장을 봐요.')}
       ${done.length ? `<section class="sec" style="gap:.5rem"><div class="sec-h"><h2 style="font-size:.8125rem;color:var(--sub);font-weight:600">장바구니에 담음 ${done.length}</h2><button id="clear-done">비우기</button></div><ul class="list card">${done.map(row).join('')}</ul></section>` : ''}
     </div>
     ${done.length ? `<div class="dock"><div><button class="btn w" id="bought">산 거 ${done.length}개 냉장고에 넣기</button></div></div>` : ''}`;
@@ -1083,7 +1126,7 @@ VIEWS.settings = {
     const s = db.settings;
     const mini = (key, opts) => `<div class="mini-seg" role="group">${opts.map(([v, l]) => `<button data-set="${key}" data-v="${v}" aria-pressed="${String(s[key]) === String(v)}">${l}</button>`).join('')}</div>`;
     const inp = 'border:0;outline:none;text-align:right;font-size:1rem;color:var(--sub);width:8rem;background:transparent';
-    return `<header class="hd"><div><div class="eb">우리 집에 맞게</div><h1 class="serif">설정</h1></div></header>
+    return `<header class="hd"><div><h1 class="serif">설정</h1></div></header>
     <div class="wrap" style="gap:1.5rem">
       <h2 class="set-h">화면</h2>
       <div class="set">
@@ -1117,7 +1160,7 @@ VIEWS.settings = {
         <button class="row" id="s-demo" style="width:100%;text-align:left"><span class="k">예시 데이터로 채우기</span>${chevR()}</button>
         <button class="row" id="s-reset" style="width:100%;text-align:left"><span class="k" style="color:var(--accent)">전부 지우기</span></button>
       </div>
-      <p class="small" style="text-align:center;margin:.5rem 0 0">차곡 0.3 · 채우고, 꺼내고, 맛있게.</p>
+      <p class="small" style="text-align:center;margin:.5rem 0 0">차곡 0.4 · 채우고, 꺼내고, 맛있게.</p>
     </div>`;
   },
   bind(app) {
@@ -1154,10 +1197,11 @@ $('#file-cam').onchange = (e) => { const fs = [...e.target.files]; e.target.valu
 
 function loadDemo() {
   const ago = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return d.toISOString(); };
-  const mk = (name, qty, zone, exp, src, n) => ({ id: uid(), name, qty, zone, exp: exp === null ? null : addDays(exp), addedAt: ago(n), src, by: db.settings.me });
+  const REAL = ['두부', '우유', '요거트', '식빵', '라면', '냉동 만두'];
+  const mk = (name, qty, zone, exp, src, n) => ({ id: uid(), name, qty, zone, exp: exp === null ? null : addDays(exp), est: !REAL.includes(name), addedAt: ago(n), src, by: db.settings.me });
   db.items = [
-    mk('두부', '1모', 'fridge', 1, '컬리', 4), mk('우유', '900ml', 'fridge', 2, '쿠팡', 5), mk('애호박', '반 개', 'fridge', 3, '이마트', 3),
-    mk('계란', '6구', 'fridge', 9, '쿠팡', 7), mk('대파', '1단', 'fridge', 6, '이마트', 3), mk('김치', '조금', 'fridge', 30, '엄마 반찬', 20),
+    mk('두부', '1모', 'fridge', 1, '컬리', 4), mk('우유', '900ml', 'fridge', 2, '쿠팡', 5), { ...mk('애호박', '반 개', 'fridge', 3, '이마트', 3), left: 'half' },
+    mk('계란', '6구', 'fridge', 9, '쿠팡', 7), { ...mk('대파', '1단', 'fridge', 6, '이마트', 3), left: 'low' }, mk('김치', '조금', 'fridge', 30, '엄마 반찬', 20),
     mk('요거트', '2개', 'fridge', 12, '컬리', 4), mk('된장', '반 통', 'fridge', 120, '', 60),
     mk('냉동 만두', '반 봉지', 'freezer', 60, '쿠팡', 23), mk('닭가슴살', '3팩', 'freezer', 90, '쿠팡', 12), mk('다진 마늘', '1통', 'freezer', 45, '이마트', 15),
     mk('식빵', '4장', 'pantry', 2, '동네 빵집', 2), mk('라면', '3봉', 'pantry', 120, '쿠팡', 13), mk('양파', '4개', 'pantry', 20, '컬리', 4), mk('감자', '3개', 'pantry', 18, '컬리', 4)

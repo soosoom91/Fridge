@@ -7,8 +7,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="우리 냉장고">
-<title>우리 냉장고</title>
+<meta name="apple-mobile-web-app-title" content="차곡">
+<title>차곡</title>
 <meta name="claude:search" content="집 냉장고·냉동실·팬트리 재고를 관리하는 모바일 앱. 영수증이나 온라인 주문내역 캡쳐로 식재료를 넣고, 기한 임박순으로 보고, 있는 재료로 메뉴를 추천받고, 장보기 목록을 함께 써요. 레트로 냉장고 일러스트와 따뜻한 종이색 바탕의 담백한 디자인.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon-48.png" sizes="48x48">
@@ -639,7 +639,7 @@ const showList = () => db.settings.startView === 'list' && !ui.homeScene;
 VIEWS.home = {
   html() {
     if (showList()) return `
-      <header class="hd"><div><div class="eb">${db.items.length}개 보관 중</div><h1 class="serif">우리 냉장고</h1></div>
+      <header class="hd"><div><div class="eb">${db.items.length}개 보관 중</div><h1 class="serif">차곡</h1></div>
         <button class="ib" id="open-search" aria-label="재료 찾기">${svgI(I.search)}</button></header>
       <div class="wrap" style="gap:1.25rem">${zoneBody(ui.zone, true)}</div>`;
     const c = PALETTES[db.settings.color], n = (z) => db.items.filter((i) => i.zone === z).length;
@@ -653,7 +653,7 @@ VIEWS.home = {
     const bump = ui.bump; ui.bump = false;
     return `
     <header class="hd">
-      <div><div class="eb">${d.getMonth() + 1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일</div><h1 class="serif">우리 냉장고</h1></div>
+      <div><div class="eb">${d.getMonth() + 1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일</div><h1 class="serif">차곡</h1></div>
       <button class="ib" id="open-search" aria-label="재료 찾기">${svgI(I.search)}</button>
     </header>
     <div class="wrap">
@@ -1097,7 +1097,7 @@ VIEWS.settings = {
         <button class="row" id="s-demo" style="width:100%;text-align:left"><span class="k">예시 데이터로 채우기</span>${chevR()}</button>
         <button class="row" id="s-reset" style="width:100%;text-align:left"><span class="k" style="color:var(--accent)">전부 지우기</span></button>
       </div>
-      <p class="small" style="text-align:center;margin:.5rem 0 0">우리 냉장고 0.2</p>
+      <p class="small" style="text-align:center;margin:.5rem 0 0">차곡 0.3 · 채우고, 꺼내고, 맛있게.</p>
     </div>`;
   },
   bind(app) {
@@ -1113,7 +1113,7 @@ VIEWS.settings = {
     $('#s-export', app).onclick = () => {
       const data = JSON.parse(JSON.stringify(db)); data.settings.apiKey = '';
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }));
-      a.download = `우리냉장고-${todayStr()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      a.download = `차곡-${todayStr()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     };
     $('#s-import', app).onclick = () => $('#file-import').click();
     $('#s-demo', app).onclick = loadDemo;
